@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Ruleta de Planes</title>
+<style>
+body{
+    font-family: Arial, sans-serif;
+    text-align:center;
+    background:#f8f0ff;
+    padding:20px;
+}
+ 
+h1{
+    color:#6a1b9a;
+}
+ 
+#wheel{
+    width:500px;
+    height:500px;
+    margin:auto;
+    border-radius:50%;
+    border:6px solid #333;
+    position:relative;
+    overflow:hidden;
+}
+ 
+.pointer{
+    width:0;
+    height:0;
+    border-left:20px solid transparent;
+    border-right:20px solid transparent;
+    border-top:40px solid #e53935;
+    margin:auto;
+}
+ 
+button{
+    margin-top:20px;
+    padding:12px 24px;
+    font-size:18px;
+    background:#6a1b9a;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+ 
+#resultado{
+    font-size:24px;
+    margin-top:20px;
+    font-weight:bold;
+}
+</style>
+</head>
+<body>
+ 
+<h1>💜 Ruleta de Planes 💜</h1>
+ 
+<div class="pointer"></div>
+<canvas id="canvas" width="500" height="500"></canvas>
+ 
+<br>
+<button onclick="girar()">🎲 Girar</button>
+ 
+<div id="resultado"></div>
+ 
+<script>
+const opciones = [
+    "Cena pedida en casa",
+    "Eliges tu",
+    "Eligo yo",
+    "Cocinamos juntos",
+    "Vamos de pesca",
+    "Maratón de pelis",
+    "Noche de juegos",
+    "Ir a ver el atardecer",
+    "Cita romántica"
+];
+ 
+const colores = [
+    "#ff8a80","#ffd180","#ffff8d",
+    "#ccff90","#80d8ff","#82b1ff",
+    "#b388ff","#f8bbd0","#c5e1a5"
+];
+ 
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const centro = 250;
+const radio = 250;
+const arc = (2*Math.PI)/opciones.length;
+ 
+let rotacion = 0;
+ 
+function dibujarRuleta(){
+    ctx.clearRect(0,0,500,500);
+ 
+    for(let i=0;i<opciones.length;i++){
+        let inicio = i*arc + rotacion;
+        let fin = inicio + arc;
+ 
+        ctx.beginPath();
+        ctx.moveTo(centro,centro);
+        ctx.arc(centro,centro,radio,inicio,fin);
+        ctx.fillStyle = colores[i];
+        ctx.fill();
+ 
+        ctx.save();
+        ctx.translate(centro,centro);
+        ctx.rotate(inicio + arc/2);
+ 
+        ctx.fillStyle="#000";
+        ctx.font="16px Arial";
+        ctx.textAlign="right";
+        ctx.fillText(opciones[i], 220, 5);
+ 
+        ctx.restore();
+    }
+}
+ 
+function girar(){
+    const vueltas = 5 + Math.random()*5;
+    const extra = Math.random()*Math.PI*2;
+ 
+    rotacion += vueltas*2*Math.PI + extra;
+ 
+    canvas.style.transition = "transform 4s ease-out";
+    canvas.style.transform = `rotate(${rotacion}rad)`;
+ 
+    setTimeout(()=>{
+        const anguloFinal = (2*Math.PI - (rotacion % (2*Math.PI))) % (2*Math.PI);
+        const indice = Math.floor(anguloFinal / arc) % opciones.length;
+ 
+        document.getElementById("resultado").innerHTML =
+            "❤️ Hoy toca: <br>" + opciones[indice];
+    },4000);
+}
+ 
+dibujarRuleta();
+</script>
+ 
+</body>
+</html>
+
+
+
+
+
